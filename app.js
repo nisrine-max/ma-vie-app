@@ -1,7 +1,7 @@
 // État, sauvegarde, actions
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const clone=o=>JSON.parse(JSON.stringify(o)),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const eur=n=>Math.round(n||0).toLocaleString('fr-FR')+' €',fd=(s,o={day:'numeric',month:'long'})=>s?pd(s).toLocaleDateString('fr-FR',o):'';
+const eur=n=>Math.round(n||0).toLocaleString('fr-FR')+'\u00a0€',fd=(s,o={day:'numeric',month:'long'})=>s?pd(s).toLocaleDateString('fr-FR',o):'';
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1),dd=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
 const U={v:'jour',day:NOW,wk:0,cm:0,axe:'',coach:0,chat:[],dump:null,busy:false,subj:0,part:'',tab:'',mo:0,vd:'',sd:'',cw:0,dc:Math.floor(Date.now()/864e5)%24,dr:null,fc:0,fl:false};
 try{U.dumpTxt=sessionStorage.getItem('dump')||''}catch{U.dumpTxt=''}
