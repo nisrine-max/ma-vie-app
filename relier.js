@@ -42,7 +42,7 @@
   const db = { collection: () => ({
     onSnapshot(ok) { cb = ok; const vu = Object.keys(docs).length; if (vu) setTimeout(donne, 0); tirer().catch(() => { if (!vu) donne(); etat(); }); return () => cb = null; },
     doc: id => ({ async set(d) { docs[id] = d; attente[id] = Date.now() + Math.random(); ecrire('docs', docs); ecrire('attente', attente); envoyer().catch(etat); } }) }) };
-  const relance = () => { if (ses && !document.hidden) tirer().catch(etat); };
+  const relance = () => { if (!ses || document.hidden) return; if (typeof NOW != 'undefined' && iso(new Date()) != NOW && !document.querySelector('dialog[open]')) return envoyer().catch(() => {}).then(() => location.reload()); tirer().catch(etat); };
   addEventListener('online', relance); addEventListener('offline', etat); document.addEventListener('visibilitychange', relance); setInterval(() => Object.keys(attente).length && envoyer().catch(etat), 30000);
 
   const assets = { async upload(b) { const id = crypto.randomUUID() + '.jpg'; await api('/storage/v1/object/' + BUCKET + '/' + ses.u + '/' + id, { method: 'POST', body: b, headers: { 'Content-Type': b.type || 'image/jpeg' } }); await signer([id]); return { id, url: photoURL(id) }; } };

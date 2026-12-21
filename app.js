@@ -52,6 +52,7 @@ laser:['Zone laser',()=>[['n','Zone'],['f','Séances faites','num'],['tot','Séa
 rout:['Routine',()=>[['n','Nom']]],
 projets:['Projet',()=>[['n','Nom'],['s','En une phrase'],['note','Où j’en suis','area'],['w','Échéance','month']]],
 'budget.rev':['Revenu',()=>[['n','D’où ça vient ?'],['m','Montant par mois','num'],['j','Jour où ça tombe (1 à 31)','num'],['deb','Premier mois (vide = déjà en cours)','month'],['fin','Dernier mois (vide = sans fin)','month'],['inc','C’est sûr ?','sel',[['','Oui'],['1','À confirmer']]]]],
+comptes:['Mon solde',()=>[['s','Solde, achats en cours compris (avec un - devant si tu es à découvert)'],['n','Nom du compte']]],
 't4.ech':['Versement',()=>[['n','Versement'],['m','Montant','num'],['d','Date prévue','date'],['ok','Versé le (vide = pas encore)','date'],['tx','Référence du virement, remarque']]],
 't4.av':['Avance',()=>[['n','Quoi ?'],['m','Montant','num']]],
 'budget.fix':['Charge fixe',()=>[['n','Nom'],['m','Montant par mois','num'],['j','Jour du prélèvement (1 à 31)','num'],['pq','À quoi ça sert ?']]],
@@ -80,7 +81,7 @@ step(p,id,n,el){const i=get(p).find(i=>i.id==id);if(!i.steps[n].d)petals(el);ite
 stepx(p,id,n){item(p,id,i=>i.steps.splice(n,1))},
 ed(p,id,pre){const[title,f]=SC[p],it=id?clone(get(p).find(i=>i.id==id)):{d:NOW,...(pre?JSON.parse(decodeURIComponent(pre)):{})};if(!id&&p=='tasks')it.d=0;
  const F=f().map(([k,l,t='text',o])=>{const v=it[k]??'',a=`id="f-${k}" name="${k}"`;return`<label for="f-${k}">${l}${t=='sel'?`<select ${a}>${o.map(([x,y])=>`<option value="${esc(x)}"${x==v?' selected':''}>${esc(y)}</option>`).join('')}</select>`:t=='area'?`<textarea ${a} rows="7">${esc(v)}</textarea>`:`<input ${a} value="${esc(v)}" ${t=='num'?'type="number" inputmode="decimal" step="any" min="0"':`type="${t}"`}>`}</label>`}).join('');
- $('#dlg').innerHTML=`<form data-f="ed|${p}|${id||''}"><h2>${title}</h2>${F}<div class="top"><button type="button" class="btn g" data-a="${id?`del|${p}|${id}`:'shut|dlg'}">${id?'Supprimer':'Annuler'}</button>${id?'<button type="button" class="btn g" data-a="shut|dlg">Annuler</button>':''}<button class="btn">Enregistrer</button></div></form>`;$('#dlg').showModal()},
+ $('#dlg').innerHTML=`<form data-f="ed|${p}|${id||''}"><h2>${title}</h2>${F}<div class="top"><button type="button" class="btn g" data-a="${id&&p!='comptes'?`del|${p}|${id}`:'shut|dlg'}">${id&&p!='comptes'?'Supprimer':'Annuler'}</button>${id&&p!='comptes'?'<button type="button" class="btn g" data-a="shut|dlg">Annuler</button>':''}<button class="btn">Enregistrer</button></div></form>`;$('#dlg').showModal()},
 del(p,id){const old=clone(S[p.split('.')[0]]);if($('#dlg').open)$('#dlg').close();mut(p,l=>l.filter(i=>i.id!=id));A.un=()=>put(p.split('.')[0],old);toast('Supprimé');const b=document.createElement('button');b.textContent=' Annuler';b.style.cssText='text-decoration:underline;margin-left:10px;min-height:30px';b.onclick=()=>{A.un();$('#toast').hidden=true};$('#toast').append(b);clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').hidden=true,6000)},
 tk(id,d,_,el){const i=S.tasks.find(i=>i.id==id);if(!isD(i,d))petals(el);item('tasks',id,i=>{if(i.rep){i.dd={...i.dd};i.dd[d]=i.dd[d]?0:1}else i.d=i.d?0:1})},
 tab(v){U.tab=v;render()},
@@ -136,7 +137,7 @@ keep(_,__,___,el){const l=U.dump.filter(i=>i.ok);const T=l.filter(i=>i.type=='ta
 coach(i){if(U.busy)return;U.coach=+i;U.chat=[];render()},
 sugg(i){F.ask({q:COACH[U.coach][3][i]})}};
 const F={
-ed(v,p,id){const n={};for(const[k,,t]of SC[p][1]())n[k]=t=='num'?(+String(v[k]).replace(',','.')||0):v[k].trim();if(!(n.n??n.t??n.c??n.tx??(n.kg||'')))return toast('Il manque le nom');
+ed(v,p,id){const n={};for(const[k,,t]of SC[p][1]())n[k]=t=='num'?(+String(v[k]).replace(',','.')||0):v[k].trim();if(!(n.n??n.t??n.c??n.tx??(n.kg||'')))return toast('Il manque le nom');if(p=='comptes'){n.s=+String(v.s).replace(/[\s\u00a0\u202f€]/g,'').replace(/[−–]/,'-').replace(',','.');if(isNaN(n.s)||!String(v.s).trim())return toast('Écris un montant, par exemple 120,50');n.d=NOW;n.t=Date.now()}if(p=='budget.dep'&&!id)n.at=Date.now();
  $('#dlg').close();mut(p,l=>{if(id){const i=l.find(i=>i.id==id);Object.assign(i,n);delete i.x;delete i.y}else l.push({id:uid(),...(['goals','projets','voyages','rout','pargent'].includes(p)?{steps:[]}:{}),...(p=='projets'?{img:'prairie'}:{}),...(p=='tasks'?{d:0}:{}),...n})})},
 task(v,day,cat){if(v.t.trim())mut('tasks',l=>{l.push({id:uid(),t:v.t.trim(),day:day||'',h:'',cat:cat||'Perso',d:0})})},
 step(v,p,id){if(v.t.trim())item(p,id,i=>i.steps.push({t:v.t.trim(),d:0}))},

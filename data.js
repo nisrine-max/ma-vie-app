@@ -64,6 +64,6 @@ pj:15,carnet:[],poemes:[],pensees:[],
 voyages:[],
 cours:[],devoirs:[],vie:[],pargent:[],vocab:[],sport:{start:'2027-01-04',feu:0,ch:{}},
 vision:[{id:'i1',src:'bureau',c:'Travailler chez moi, au calme'},{id:'i2',src:'montagne',c:'Les grands espaces'},{id:'i3',src:'fleurs',c:'Féminine et soignée'},{id:'i4',src:'cerveau',c:'Cultiver mon esprit (œuvre de Greg Dunn)'},{id:'i5',src:'salon',c:'Un intérieur à moi'},{id:'i6',src:'lune',c:'La paix intérieure'}],
-covers:{},prio:['','',''],taw:{},hist:{},cult:{},idees:[],immo:{},plan27:[],t4:{prix:0,av:[],ech:[]},contrat:{},contratp:[],recettes:[],courses:[],prod:[],devis:[],mes:[],long:[],en:{min:30,ok:{}},fav:[]};
+covers:{},prio:['','',''],taw:{},hist:{},cult:{},idees:[],immo:{},plan27:[],comptes:[],t4:{prix:0,av:[],ech:[]},contrat:{},contratp:[],recettes:[],courses:[],prod:[],devis:[],mes:[],long:[],en:{min:30,ok:{}},fav:[]};
 const DEMO=[[7,3,5],[6.5,2,4],[8,4,7],[7.5,3,6],[6,1,4],[7,3,5],[8,4,8],[7,2,6],[5.5,1,3],[7.5,3,6],[8.5,4,7],[7,3,5],[6.5,2,6]];
 DEMO.forEach(([so,hu,eau],i)=>{const d=add(NOW,-13+i),k='log-'+d.slice(0,7);(SEED[k]??={})[d]={so,hu,eau,x:1,hab:{h1:i%2,h2:+(i%3>0),h3:+(i%4>0),h4:+(i%5==0),h5:1},pr:{}}});
